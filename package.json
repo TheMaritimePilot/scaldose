@@ -1,0 +1,8 @@
+{
+  "name": "scaldose",
+  "private": true,
+  "description": "SCALDOSE - Scaldis Oil Spill Evaluation (web version)",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0"
+  }
+}

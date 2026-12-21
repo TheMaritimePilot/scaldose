@@ -1,0 +1,37 @@
+name: Live feed
+# Every 3 hours: fetch water levels, wind, discharge and water temperature and publish public/feed.json.
+# The commit triggers a new Cloudflare Pages deployment.
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: feed
+  cancel-in-progress: false
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch feed
+        run: |
+          python3 feed/feed.py > /tmp/feed.json
+          python3 - <<'PY'
+          import json, shutil
+          d = json.load(open('/tmp/feed.json'))
+          assert d.get('wl', {}).get('antwerpen', {}).get('v'), 'no water levels for Antwerpen'
+          shutil.copy('/tmp/feed.json', 'public/feed.json')
+          print('feed ok, updated', d.get('updated'))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "scaldose-feed"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/feed.json
+          git diff --cached --quiet || (git commit -m "Live feed $(date -u +%Y-%m-%dT%H:%MZ)" && git push)
