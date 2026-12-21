@@ -67,7 +67,7 @@ th{font-weight:600;color:var(--mute)}
 .fig span{font-size:13px;color:var(--mute)}
 .band{background:var(--panel);border-block:1px solid var(--line);padding:28px 0;margin-top:24px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-#mb{width:100%;height:240px;display:block}#tide{width:100%;height:170px;display:block}
+#mb{width:100%;height:auto;min-height:240px;display:block}#tide{width:100%;height:170px;display:block}
 .live{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px}.ltog{display:flex;align-items:center;gap:8px;margin:0;color:var(--ink);font-weight:600;min-height:32px}.ltog input{width:20px;min-height:20px;margin:0}.live .note{margin:2px 0 0}
 .rec li{margin-bottom:8px}.rec .why{color:var(--mute);font-size:15px}
 .warn{border-left:4px solid var(--acc);padding:8px 12px;background:var(--bg);margin:10px 0;border-radius:0 6px 6px 0}
@@ -1602,14 +1602,22 @@ function figs(){if(!res){$('figs').innerHTML='';return}const sn=res.snaps[frame]
  if(curPar.resp)items.splice(curPar.rel||curPar.tank||(curPar.geom&&curPar.geom.type==='schip')?7:6,0,[pct(sn.Rc),'opgeruimd door schepen'],[pct(sn.Bm),'tegengehouden door scherm']);
  $('figs').innerHTML=items.map(i=>`<div class="fig"><b>${i[0]}</b><span>${i[1]}</span></div>`).join('');
  $('clock').textContent=fmtT(sn.tH)+` (+${((sn.tH-res.snaps[0].tH)).toFixed(1)} u)`;}
-function chart(){const s=$('mb');const W=s.clientWidth||600,H=240,pl=34,pr=20,pt=10,pb=26;s.setAttribute('viewBox',`0 0 ${W} ${H}`);if(!res){s.innerHTML='';return}
+function chart(){const s=$('mb');const W=s.clientWidth||600,wide=W>=520,pl=34,pr=wide?172:20,pt=10,pb=26,H=240;let HT=H;if(!res){s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML='';return}
  const sn=res.snaps,n=sn.length-1,X=i=>pl+(W-pl-pr)*i/n,Yv=v=>pt+(H-pt-pb)*(1-v);
  const keys=[['E','var(--e)','Verdampt'],['D','var(--d)','Gedispergeerd'],['Z','var(--sed)','Gezonken met slib'],['St','var(--strand)','Aangespoeld'],['X','var(--x)','Buiten gebied'],['Bm','var(--bm)','Aan scherm'],['Rc','var(--rc)','Opgeruimd'],['Fl','var(--oil)','Drijvend'],['Src','var(--line)','Nog niet geloosd']];
- let base=sn.map(()=>0),g='';
+ let base=sn.map(()=>0),g='';const LB=[];
  for(const [k,col,lab] of keys){const top=sn.map((q,i)=>base[i]+(q[k]||0));const pts=top.map((v,i)=>`${X(i)},${Yv(v)}`).join(' ')+' '+base.map((v,i)=>`${X(i)},${Yv(v)}`).reverse().join(' ');
   g+=`<polygon points="${pts}" fill="${col}" fill-opacity="${k==='Fl'?0.8:0.85}"/>`;
-  const last=sn[n][k]||0;if(last>0.06){const ym=Yv(base[n]+last/2);g+=`<text x="${W-pr-6}" y="${ym+4}" text-anchor="end" font-size="13" font-weight="600" fill="${k==='Fl'?'var(--panel)':'var(--ink)'}">${lab} ${pct(last)}</text>`}
+  const last=sn[n][k]||0,mx=Math.max(...sn.map(q=>q[k]||0));if(mx>0.003)LB.push({lab,col,last,ym:Yv(base[n]+last/2)});
   base=top}
+ // legend: every share gets a label, also small ones (wide: right of the chart with a leader line; narrow: rows below)
+ const lp=v=>v<=0?'0%':v<0.005?'<1%':pct(v);
+ if(wide){const L=LB.slice().sort((a,b)=>a.ym-b.ym),gap=16,lo=pt+6,hi=H-pb-2;L.forEach((o,i)=>{o.y=Math.max(o.ym,i?L[i-1].y+gap:lo)});
+  for(let i=L.length-1;i>=0;i--){const lim=i===L.length-1?hi:L[i+1].y-gap;if(L[i].y>lim)L[i].y=lim}
+  for(let i=0;i<L.length;i++)if(L[i].y<lo+i*gap)L[i].y=lo+i*gap;
+  const x0=W-pr;for(const o of L){g+=`<polyline points="${x0},${o.ym} ${x0+10},${o.ym} ${x0+20},${o.y} ${x0+26},${o.y}" fill="none" stroke="${o.col}" stroke-width="1.5"/><rect x="${x0+28}" y="${o.y-5}" width="10" height="10" rx="2" fill="${o.col}"/><text x="${x0+42}" y="${o.y+4}" font-size="12.5" font-weight="600" fill="var(--ink)">${o.lab} ${lp(o.last)}</text>`}}
+ else{const L=LB.slice().reverse(),cols=2,cw=(W-pl)/cols,y0=H+2;L.forEach((o,i)=>{const x=pl+(i%cols)*cw,y=y0+Math.floor(i/cols)*18;g+=`<rect x="${x}" y="${y}" width="10" height="10" rx="2" fill="${o.col}"/><text x="${x+14}" y="${y+9.5}" font-size="12.5" font-weight="600" fill="var(--ink)">${o.lab} ${lp(o.last)}</text>`});HT=H+Math.ceil(L.length/cols)*18+8}
+ s.setAttribute("viewBox",`0 0 ${W} ${HT}`);
  for(const v of [0,0.5,1])g+=`<text x="${pl-4}" y="${Yv(v)+4}" font-size="12" text-anchor="end" fill="var(--mute)">${v*100}%</text>`;
  const hrs=(sn[n].tH-sn[0].tH);for(let h=0;h<=hrs;h+=hrs>36?12:6){const i=h/hrs*n;g+=`<text x="${X(i)}" y="${H-8}" font-size="12" text-anchor="middle" fill="var(--mute)">+${h}h</text>`}
  g+=`<line x1="${X(frame)}" x2="${X(frame)}" y1="${pt}" y2="${H-pb}" stroke="var(--acc)" stroke-width="2"/>`;s.innerHTML=g;
