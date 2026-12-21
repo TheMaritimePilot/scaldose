@@ -23,10 +23,17 @@ jobs:
         run: |
           python3 feed/feed.py > /tmp/feed.json
           python3 - <<'PY'
-          import json, shutil
+          import json
           d = json.load(open('/tmp/feed.json'))
           assert d.get('wl', {}).get('antwerpen', {}).get('v'), 'no water levels for Antwerpen'
-          shutil.copy('/tmp/feed.json', 'public/feed.json')
+          try:
+              old = json.load(open('public/feed.json'))
+          except Exception:
+              old = {}
+          for k in ('q', 'tw'):  # keep the last good discharge / water temperature when a source times out
+              if not d.get(k) and old.get(k):
+                  d[k] = old[k]
+          json.dump(d, open('public/feed.json', 'w'), separators=(',', ':'))
           print('feed ok, updated', d.get('updated'))
           PY
       - name: Commit
