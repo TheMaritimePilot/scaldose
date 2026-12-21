@@ -1,10 +1,10 @@
 // SCALDOSE: Claude for the AI advisor, the best-deployment button and the plan review.
-// Cloudflare Pages Function at /api/claude. The browser runs the simulator tools itself and sends the
-// conversation here; this function adds the model settings and the owner's API key.
-// Settings (Cloudflare Pages > Settings > Variables and Secrets):
+// Called by src/worker.js for POST /api/claude. The browser runs the simulator tools itself and sends the
+// conversation here; this adds the model settings and the owner's API key.
+// Settings (Cloudflare > Workers & Pages > scaldose > Settings > Variables and Secrets):
 //   ANTHROPIC_API_KEY  secret, required
 //   ACCESS_CODE        secret, required: the code testers type once in the browser
-//   DAILY_LIMIT        optional, calls per day for everyone together (default 300); needs a KV binding named LIMITS
+//   DAILY_LIMIT        optional, calls per day for everyone together (default 300); needs a KV binding named LIMITS in wrangler.jsonc
 //   MODEL              optional, default claude-opus-5-5
 //   EFFORT             optional, low | medium | high, default medium
 import Anthropic from "@anthropic-ai/sdk";
@@ -12,7 +12,7 @@ import Anthropic from "@anthropic-ai/sdk";
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json" } });
 
-export async function onRequestPost({ request, env }) {
+export async function handleClaude(request, env) {
   if (!env.ANTHROPIC_API_KEY || !env.ACCESS_CODE) return json({ error: "Server niet ingesteld (API-sleutel of toegangscode ontbreekt)." }, 500);
   if ((request.headers.get("x-access-code") || "") !== env.ACCESS_CODE) return json({ error: "Verkeerde toegangscode." }, 401);
 
@@ -54,4 +54,4 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
-export const onRequest = () => json({ error: "Gebruik POST." }, 405);
+export { json };

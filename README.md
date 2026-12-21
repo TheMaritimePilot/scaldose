@@ -7,25 +7,26 @@ Olieverontreinigingssimulator voor de Schelde, van Wintam tot de Bocht van Bath.
 | Map | Inhoud |
 | --- | --- |
 | `public/` | De website: `index.html`, kaart (`map.json`), bodem (`depth.png`), stromingsatlas (`curatlas.json`) en live gegevens (`feed.json`) |
-| `functions/api/claude.js` | Cloudflare Pages Function op `/api/claude`: stuurt de vragen van de AI-adviseur door naar de Claude API |
+| `src/worker.js`, `src/claude.js` | Cloudflare Worker: serveert `public/` en beantwoordt `/api/claude` door de vragen van de AI-adviseur door te sturen naar de Claude API |
+| `wrangler.jsonc` | Instellingen van de Worker (naam, statische bestanden, model) |
 | `feed/feed.py` | Haalt waterstanden (Rijkswaterstaat), wind (Open-Meteo / MET Norway), afvoer (Waterinfo.be) en watertemperatuur op |
 | `.github/workflows/feed.yml` | Draait `feed.py` elke 3 uur en zet het resultaat in `public/feed.json` |
 | `tools/` | `web-shim.js` vervangt de artifactdiensten van Claude; `make_web.py` maakt `public/index.html` uit de artifactversie |
 
 ## Eenmalig instellen
 
-1. **Cloudflare Pages**: Workers & Pages → Create → Pages → Connect to Git → kies deze repo.
-   - Framework preset: None
+1. **Cloudflare**: Workers & Pages → Create → Import a repository → kies deze repo.
    - Build command: `npm install`
-   - Build output directory: `public`
-2. **Geheimen** (Pages-project → Settings → Variables and Secrets, type *Secret*, voor Production):
+   - Deploy command: `npx wrangler deploy`
+   - Path: `/`
+2. **Geheimen** (Workers & Pages → scaldose → Settings → Variables and Secrets, type *Secret*):
    - `ANTHROPIC_API_KEY`: je API-sleutel van console.anthropic.com
    - `ACCESS_CODE`: de code die je aan testers geeft
-3. **Daglimiet** (aangeraden): maak een KV-namespace (Workers & Pages → KV), koppel ze aan het Pages-project als binding `LIMITS` (Settings → Bindings). Optioneel `DAILY_LIMIT` (standaard 300 aanroepen per dag, alle testers samen).
-4. Na het instellen van geheimen en bindings: **Deployments → Retry deployment**, zodat ze actief worden.
-5. **Live feed**: GitHub → Actions → *Live feed* → *Run workflow* om meteen een verse `feed.json` te maken. Daarna loopt hij elke 3 uur vanzelf.
+   Geheimen blijven bewaard bij elke nieuwe deploy.
+3. **Daglimiet** (optioneel): maak een KV-namespace (Storage & Databases → KV) en zet ze in `wrangler.jsonc` als `kv_namespaces` met binding `LIMITS`. Optioneel `DAILY_LIMIT` als geheim of variabele (standaard 300 aanroepen per dag, alle testers samen). Zet daarnaast een maandlimiet in console.anthropic.com.
+4. **Live feed**: GitHub → Actions → *Live feed* → *Run workflow* om meteen een verse `feed.json` te maken. Daarna loopt hij elke 3 uur vanzelf; elke update zet een nieuwe deploy in gang.
 
-Optioneel: `MODEL` (standaard `claude-opus-5-5`) en `EFFORT` (`low`, `medium` of `high`, standaard `medium`).
+Model en effort staan in `wrangler.jsonc` onder `vars` (`MODEL`, `EFFORT`).
 
 ## Kosten
 
