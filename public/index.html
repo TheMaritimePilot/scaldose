@@ -744,6 +744,7 @@ details.adv{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding
 <li>Tik op <strong>Terugrekenen</strong>.</li>
 </ol>
 <p>De kaart toont twee gebieden: het kleinste gebied met 50% en met 90% van de mogelijke herkomstposities. Leg dat naast de scheepvaartbewegingen van dat moment (VTS, AIS) om een mogelijke vervuiler te vinden.</p>
+<p>Deze modus werkt ook in de havendokken achter de sluizen. Daar is er geen getijstroom en zijn de sluizen dicht verondersteld, dus de simulator rekent alleen de wind terug en de bron ligt dan ook in de dokken.</p>
 <h2 id="man11">Persoon te water</h2>
 <p>Gebruik deze modus om een zoekgebied te bepalen voor een persoon of lichaam in het water. De oliesimulatie draait in deze modus niet.</p>
 <ol>
@@ -791,11 +792,14 @@ details.adv{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding
 <p>De drift gebruikt de stroom plus de windwerking op een persoon (leeway) uit veldproeven van de US Coast Guard, zoals OpenDrift en SAROPS. Op de kaart zie je het waarschijnlijke zoekgebied in de tijd en waar iemand aan de oever of op een slik kan blijven liggen. De vloed kan iemand van een slik weer losmaken. Ook in de dokken achter de sluizen werkt deze modus; daar telt alleen de wind.</p>
 <h2 id="man12">Wat de simulator niet doet</h2>
 <ul>
-<li>Hij gebruikt geen live hydrodynamisch model. De stroming komt uit twee gemodelleerde getijden (doodtij en gemiddeld tij), geschaald naar het werkelijke getij. Stormopzet en zeer hoge afvoer zitten maar gedeeltelijk in de stroming.</li>
+<li>Hij gebruikt geen live hydrodynamisch model. De stroming komt uit twee gemodelleerde getijden (doodtij en bijna gemiddeld tij), geschaald naar het werkelijke getij. Het bovendebiet wordt live geschat. Stormopzet zit wel in de waterstanden, maar niet in het stroompatroon.</li>
 <li>Kleine neren achter kribben of in dokmonden worden niet opgelost (rekenpunten 100 tot 500 m uit elkaar).</li>
-<li>Oplossen in het water en biologische afbraak ontbreken. Zinken met slib is een eenvoudige schatting.</li>
+<li>In de dokken achter de sluizen is er geen stroming en blijven de sluizen dicht. Schutten en pompen zitten er niet in.</li>
+<li>Oplossen in het water, biologische afbraak en het onderduiken van zware olie ontbreken. Zinken met slib is een eenvoudige schatting.</li>
+<li>Het oevertype komt uit de kaart, met een vaste opnamecapaciteit per type. Er is geen gedetailleerde oeverinventaris.</li>
 <li>Producteigenschappen zijn typische waarden, niet die van een specifieke lading.</li>
-<li>Schermen bezwijken niet onder golven of zog in het model.</li>
+<li>Schermen bezwijken niet onder golven, zog of drijfvuil in het model. Middelen met "te bevestigen" in de bibliotheek zijn schattingen.</li>
+<li>Brand en explosie zijn eenvoudige screeningsmodellen. Giftige dampen en andere gevaarlijke stoffen (HNS) zitten er niet in.</li>
 <li>Hij is niet gevalideerd aan echte incidenten. Gebruik hem voor opleiding, oefening en eerste inschattingen.</li>
 </ul>
 <p>De volledige uitleg van het model en de bronnenlijst staan onderaan de simulator onder <strong>Hoe het werkt</strong>.</p></div></div>
@@ -1046,17 +1050,22 @@ details.adv{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding
 <p><b>Verwering.</b> Verdamping gebruikt de empirische vergelijkingen van Fingas (logaritmisch voor ruwe olie en benzine, vierkantswortel voor diesel en stookolie). Emulsievorming volgt Mackay, de viscositeit volgt de vergelijking van Mooney plus een verdampingsterm, en natuurlijke dispersie volgt Mackay et al. met een factor 0,1 voor de korte strijklengte van een rivier.</p>
 <p><b>Onzekerheid.</b> Na elke simulatie rekent de sim 16 varianten door met 300 deeltjes, zoals de 'minimum regret'-oplossing van GNOME: windsnelheid ±20%, windrichting ±15°, windfactor 2 tot 4%, stroomsnelheid ±15% en getijtiming ±15 minuten. De volle lijn omsluit waar de olie in minstens de helft van de varianten ligt (waarschijnlijk), de dunne lijn waar ze in minstens 10% ligt (mogelijk). De cijfers tussen haakjes zijn het bereik van 10% tot 90% over de varianten.</p>
 <p><b>Oevertypes en slib.</b> Waar olie aan land komt, bepaalt het oevertype hoeveel er blijft hangen en hoe snel het weer loskomt (halfwaardetijd), zoals de ESI-klassen in GNOME: kaaimuur en damwand (havengebied en stad, weinig opname, 1 u), breuksteen van dijken (12 u), schor (veel opname, 96 u) en slik (komt los bij opkomend water). Een vol stuk oever neemt niets meer op: de olie blijft daar drijven. Viskeuze olie vormt een dikkere laag en blijft dus meer hangen. Van de olie die in de waterkolom dispergeert, hecht een deel aan zwevend slib en zinkt (olie-mineraal-aggregaten): tot ongeveer 30% in de troebele Zeeschelde, minder richting Bath.</p>
-<p><b>Aanspoelen.</b> Steigers, kaaimuren, kribben en bruggen komen uit GRB kunstwerken (Digitaal Vlaanderen) en OpenStreetMap, zoals in de verkenner Van zee naar Antwerpen. Massieve constructies houden de olie tegen zoals een oever. Onder een open steiger op palen heeft een deeltje 3% kans per stap om aan de palen te blijven hangen. Een deeltje dat een dijk, kaai of massieve constructie raakt, blijft met 5% kans per contact kleven en komt weer los met een halveringstijd van 6 uur, zoals in GNOME. Een deeltje dat over een slik of schor drijft, blijft er met 20% kans per stap liggen. Deeltjes die Wintam of de Bocht van Bath voorbij drijven, verlaten het modelgebied.</p>
+<p><b>Aanspoelen.</b> Steigers, kaaimuren, kribben en bruggen komen uit GRB kunstwerken (Digitaal Vlaanderen) en OpenStreetMap, zoals in de verkenner Van zee naar Antwerpen. Massieve constructies houden de olie tegen zoals een oever. Onder een open steiger op palen heeft een deeltje 3% kans per stap om aan de palen te blijven hangen. Een deeltje dat de oever raakt, blijft met 5% kans per contact liggen, tot het oevervak vol is. Een kaaimuur neemt weinig olie op (ongeveer 0,05 m³ per 50 m) en geeft ze snel terug af (halveringstijd 1 u). Breuksteen houdt ongeveer 0,6 m³ per 50 m vast en geeft ze af met een halveringstijd van 12 u. Een schor houdt ongeveer 5 m³ per 50 m vast en geeft ze af met een halveringstijd van 96 u. Stroperige olie blijft dikker liggen, tot vijf keer zoveel. Op een slik blijft olie bij laag water liggen en komt ze met het opkomende tij weer los. In de dokken gelden de kaaimuren als oever. Deeltjes die Wintam of de Bocht van Bath voorbij drijven, verlaten het modelgebied.</p>
 </div>
 <div>
-<h2>Beperkingen van deze eerste versie</h2>
+<h2>Beperkingen van het model</h2>
 <ul>
-<li>De stroming komt uit twee gemodelleerde getijden (doodtij en bijna gemiddeld tij), geïnterpoleerd naar het werkelijke tijverschil. Springtij wordt geëxtrapoleerd, en een hoog rivierdebiet of stormopzet zit maar gedeeltelijk in de atlas. Een live modelrun (Scaldis- of SCALWEST-verwachting) voor de dag zelf zou dit oplossen.</li>
-<li>De atlaspunten liggen 100 tot 500 m uit elkaar, dus kleinere neren, vlak achter kribben of in dokmonden, worden niet opgelost.</li>
-<li>De lozing is ogenblikkelijk, een lek met een vaste duur, of een lek uit één tank met een rond gat (Bernoulli, zoals ADIOS). Waterinstroom en olie-waterwisseling in de tank zijn niet gemodelleerd.</li>
-<li>Oplossen en biodegradatie ontbreken. Zinken met slib is een eenvoudige verdeling van de gedispergeerde olie naar het slibgehalte, geen echt aggregatiemodel. Zware stookolie dicht bij de dichtheid van het water krijgt een waarschuwing.</li>
-<li>Producteigenschappen zijn typische waarden, niet die van een specifieke lading.</li>
-<li>De effecten van bestrijding zijn algemene waarden. Schermen bezwijken niet onder golven of zog, schepen hebben geen vaartijd meer zodra ze werken, en tegengehouden olie blijft aan het scherm.</li>
+<li><b>Stroming.</b> SCALDOSE heeft geen eigen hydrodynamisch model. De stroming komt uit twee gemodelleerde getijden (doodtij en bijna gemiddeld tij), geïnterpoleerd naar het tijverschil van de dag. Springtij wordt geëxtrapoleerd. Het bovendebiet wordt live geschat uit drie zijrivieren en als extra afvoer over de doorsnede gelegd. Stormopzet zit wel in de waterstanden, maar niet in het stroompatroon. Een live modelrun (Scaldis of SCALWEST) voor de dag zelf zou dit verbeteren.</li>
+<li><b>Detail.</b> De atlaspunten liggen 100 tot 500 m uit elkaar. Kleine neren, de luwte achter kribben en de stroming in dokmonden worden niet opgelost.</li>
+<li><b>Dokken.</b> In de dokken achter de sluizen is er geen stroming, blijft het peil vast en zijn de sluizen dicht. Schutten, pompen en scheepsschroeven die olie verplaatsen, zitten er niet in.</li>
+<li><b>Lozing.</b> De lozing is ogenblikkelijk, een lek met een gelijkmatig debiet, of een tanklek met een rond gat waarvan het debiet daalt tot er drukevenwicht is (Bernoulli, zoals ADIOS). Ze kan vanuit een punt, langs een lijn, over een veelhoek of vanaf een varend schip gebeuren. Waterinstroom in de tank en olie-waterwisseling zijn niet gemodelleerd.</li>
+<li><b>Verwering.</b> Verdamping, dispersie, emulsievorming en zinken met slib volgen ADIOS. Zinken met slib is een eenvoudige verdeling naar het slibgehalte, geen echt aggregatiemodel. Oplossen, biodegradatie en het onderduiken van zware olie ontbreken. Zware olie dicht bij de dichtheid van het water krijgt een waarschuwing.</li>
+<li><b>Oevers.</b> Het oevertype (kaaimuur, breuksteen, schor of slik) komt uit de kaart, met een vaste opnamecapaciteit en loskomtijd per type. Er is geen gedetailleerde oeverinventaris. Steigers en kaaimuren uit GRB zijn er enkel voor de Vlaamse kant.</li>
+<li><b>Product.</b> De producteigenschappen zijn typische waarden, niet die van een specifieke lading.</li>
+<li><b>Bestrijding.</b> Veegschepen rekenen zoals NOAA's ROC: rendement, opslag, decanteren en losbeurten zitten erin. Aanrijtijden en capaciteiten komen uit de bibliotheek, en waarden met "te bevestigen" zijn schattingen. Een scherm houdt 90%, 60% of 25% van de olie tegen naargelang de dwarsstroom. Het bezwijkt niet onder golven, zog of drijfvuil, en tegengehouden olie blijft aan het scherm liggen.</li>
+<li><b>Onzekerheid.</b> De varianten spreiden wind, stroom, windfactor en getijtijdstip. Een fout in het volume, het product of het tijdstip van de lozing zit niet in die spreiding.</li>
+<li><b>Brand en explosie.</b> Dit zijn eenvoudige screeningsmodellen (plasbrand en TNT-equivalent). De verspreiding van giftige dampen en andere gevaarlijke stoffen (HNS) zit er niet in.</li>
+<li><b>Persoon te water en terugrekenen.</b> Deze gebruiken dezelfde stroming, met de leeway-tabellen van de US Coast Guard. De drift van een gezonken lichaam is een ruwe aanname.</li>
 </ul>
 <h3 style="margin-top:18px">Bronnen</h3>
 <ol class="src">
@@ -1968,7 +1977,7 @@ function plan(){const C=CMP,P=C.P,p=P.prod,b=C.runs[0],sn=b.snaps,last=sn[sn.len
  <li>Oeverafval: reken op ongeveer ${vol(Math.max(1,strandE*10))} m³ besmeurd sediment, plantengroei en absorbentia (ruwweg 10 keer de aangespoelde emulsie, ITOPF) [6].</li>
  <li>Houd afvalstromen gescheiden en geregistreerd voor de schadeclaim.</li></ul>
  <h3>9. Veiligheid</h3><p>${safety}</p>
- <h3>10. Beperkingen van dit plan</h3><ul><li>De lozing is ${P.rel?'een lek met een gelijkmatig debiet':'ogenblikkelijk'} en de stroming komt uit één gemodelleerd getij, geschaald naar de dag.</li><li>Opruiming gaat uit van een veegbreedte van 35 m aan 0,7 kn, 70% van de aangetroffen olie opgeruimd en 30 m³/u pompcapaciteit per schip; schermen houden 90%, 60% of 25% van de olie tegen bij een dwarsstroom onder 0,7, onder 1,2 kn en daarboven.</li><li>Zinken, losspoelen van de oevers en het bezwijken van schermen onder golven worden niet gemodelleerd.</li></ul>
+ <h3>10. Beperkingen van dit plan</h3><ul><li>De lozing is ${P.tank?'een tanklek met een dalend debiet':P.rel?'een lek met een gelijkmatig debiet':'ogenblikkelijk'}. De stroming komt uit twee gemodelleerde getijden, geschaald naar het tijverschil van de dag, zonder eigen hydrodynamisch model.</li><li>De veegschepen rekenen met het rendement, de opslag en de losbeurten uit de bibliotheek van middelen. Waarden met "te bevestigen" zijn schattingen. Schermen houden 90%, 60% of 25% van de olie tegen bij een dwarsstroom onder 0,7 kn, onder 1,2 kn en daarboven.</li><li>Het bezwijken van schermen onder golven of zog, het onderduiken van zware olie en het oplossen in het water worden niet gemodelleerd.</li></ul>
  <h3>Bronnen</h3><ol class="src">${S.map(x=>`<li>${esc(x[0])}. <a href="${x[1]}">${x[1].replace(/^https:\/\/(www\.)?/,'').split('/')[0]}</a></li>`).join('')}</ol>
  </div></div>`;
  $('plansec').hidden=false}
@@ -2117,9 +2126,9 @@ $('advclr').addEventListener('click',()=>{if(ADV.busy)return;ADV.hist=[];$('advl
 // ---------- Back-tracking a sighting ----------
 let MODE='spill',BT=null,pickS=false,JETC=null;
 const curRun=()=>MODE!=='spill'?(BT&&BT.kind===MODE?BT:null):res;
-function setSight(x,y){const w=snapWater(x,y);if(!w){$('trnote').textContent='Die positie ligt niet op de rivier tussen Wintam en Bath.';return}
+function setSight(x,y){const w=snapWater(x,y,true);if(!w){$('trnote').textContent='Die positie ligt niet op de rivier of in de havendokken tussen Wintam en Bath.';return}
  st.sight={x:w[0],y:w[1]};const [la,lo]=ll(w[0],w[1]);$('slat').value=`${Math.floor(la)} ${((la%1)*60).toFixed(3)}`;$('slon').value=`${String(Math.floor(lo)).padStart(3,'0')} ${((lo%1)*60).toFixed(3)}`;
- pickS=MODE==='trace'?true:false;$('spick').setAttribute('aria-pressed','false');$('spick').textContent='Kies op kaart';$('trnote').textContent=`Waarneming: ${siteName(w[0],w[1])}.`;drawFrame();save()}
+ pickS=MODE==='trace'?true:false;$('spick').setAttribute('aria-pressed','false');$('spick').textContent='Kies op kaart';$('trnote').textContent=`Waarneming: ${placeName(w[0],w[1])}.`+(isDock(w[0],w[1])?' In de dokken is er geen getijstroom en de sluizen zijn dicht verondersteld: de olie wordt enkel met de wind teruggerekend en de bron ligt dan ook in de dokken.':'');drawFrame();save()}
 $('spick').addEventListener('click',()=>{pickS=!pickS;$('spick').setAttribute('aria-pressed',String(pickS));$('spick').textContent=pickS?'Tik op de kaart…':'Kies op kaart';if(pickS)$('svg').scrollIntoView({behavior:'smooth',block:'center'})});
 $('sset').addEventListener('click',()=>{const la=parseC($('slat').value),lo=parseC($('slon').value);if(isNaN(la)||isNaN(lo)){$('trnote').textContent='Geef een breedte en lengte in.';return}setSight(...xy(la,lo))});
 $('trbox').addEventListener('toggle',()=>{if($('trbox').open&&!$('ts').value){const d=new Date();d.setMinutes(0,0,0);$('ts').value=toLocalInput(d)}drawFrame()});
@@ -2127,8 +2136,8 @@ function densCentre(pts,fx,fy){ // most likely position: densest 250 m cell, ave
  const G=new Map();let best=null,bn=0;for(const q of pts){const k=Math.floor(q.x/250)+','+Math.floor(q.y/250),v=(G.get(k)||0)+1;G.set(k,v);if(v>bn){bn=v;best=q}}
  if(!best)return [fx,fy];let sx=0,sy=0,n=0;for(const q of pts)if(Math.hypot(q.x-best.x,q.y-best.y)<500){sx+=q.x;sy+=q.y;n++}const c=[sx/n,sy/n],dk=isDock(best.x,best.y),mc=dk?maskD(c[0],c[1]):maskAt(c[0],c[1]);return (mc===1||(dk&&mc===4))?c:(snapWater(c[0],c[1],dk)||[best.x,best.y])}
 function backSim(P,ts,H,r0){ // reverse-time drift: currents and wind run backwards, no spreading or weathering (as in OSERIT and OpenDrift backtracking)
- const R=rng(7),gauss=()=>Math.sqrt(-2*Math.log(R()+1e-12))*Math.cos(2*Math.PI*R()),N=2000,dt=120,dth=dt/3600,steps=Math.round(H*3600/dt),Kl=50,Kt=1,parts=[];
- for(let i=0;i<N;i++){let x=P.x0,y=P.y0;for(let a=0;a<20;a++){const r=r0*Math.sqrt(R()),t=R()*2*Math.PI,px=P.x0+r*Math.cos(t),py=P.y0+r*Math.sin(t);if(maskAt(px,py)===1){x=px;y=py;break}}parts.push({x,y,i:near(x,y).i,out:0})}
+ const R=rng(7),gauss=()=>Math.sqrt(-2*Math.log(R()+1e-12))*Math.cos(2*Math.PI*R()),N=2000,dt=120,dth=dt/3600,steps=Math.round(H*3600/dt),Kl=50,Kt=1,Kd=2,parts=[],DK0=isDock(P.x0,P.y0),okW=(px,py)=>{const m=DK0?maskD(px,py):maskAt(px,py);return DK0?(m===4||m===5):m===1};
+ for(let i=0;i<N;i++){let x=P.x0,y=P.y0;for(let a=0;a<20;a++){const r=r0*Math.sqrt(R()),t=R()*2*Math.PI,px=P.x0+r*Math.cos(t),py=P.y0+r*Math.sin(t);if(okW(px,py)){x=px;y=py;break}}parts.push({x,y,i:near(x,y).i,out:0})}
  const snaps=[];
  for(let k=0;k<=steps;k++){const tH=ts-k*dth;
   if(k%5===0){const A=new Int32Array(N*3);let sx=0,sy=0,n=0;parts.forEach((q,i)=>{A[i*3]=Math.round(q.x);A[i*3+1]=Math.round(q.y);A[i*3+2]=q.out?2:0;if(!q.out){sx+=q.x;sy+=q.y;n++}});
@@ -2136,14 +2145,17 @@ function backSim(P,ts,H,r0){ // reverse-time drift: currents and wind run backwa
    snaps.push({tH,P:A,cx,cy,r50:ds.length?ds[Math.floor(ds.length*0.5)]:0,r90:ds.length?ds[Math.floor(ds.length*0.9)]:0,out:1-n/N,wind:windAt(tH-P.t0,P.wind)})}
   if(k===steps)break;
   const tm=tH-dth/2,TA=hwAntw(tm,P),w=windAt(tm-P.t0,P.wind),wa=(w.dir+180)*Math.PI/180,wx=0.03*w.u*Math.sin(wa),wy=0.03*w.u*Math.cos(wa);
-  for(const q of parts){if(q.out)continue;const c=near(q.x,q.y,q.i);q.i=c.i;if(c.out){q.out=1;continue}
+  for(const q of parts){if(q.out)continue;
+   if(DK0){ // dock behind the locks: no tidal current, locks closed; only the wind drift runs backwards, plus a little turbulent spreading
+    const sd=Math.sqrt(2*Kd*dt),nx=q.x-wx*dt+sd*gauss(),ny=q.y-wy*dt+sd*gauss();if(okW(nx,ny)){q.x=nx;q.y=ny}else{const hx=q.x-wx*dt*0.5,hy=q.y-wy*dt*0.5;if(okW(hx,hy)){q.x=hx;q.y=hy}}continue}
+   const c=near(q.x,q.y,q.i);q.i=c.i;if(c.out){q.out=1;continue}
    const uv=atlasUV(q.x,q.y,tm,TA);let vx,vy;
    if(uv){const ur=(P.q-100)/(c.w*hmAt(c.s));vx=uv[0]+ur*c.dx;vy=uv[1]+ur*c.dy}
    else{const side=c.d>c.w/2+300,bed=bedAt(q.x,q.y),hw=bed==null?(c.hm||8):eta(c.s,tm,P)-bed,u=side?0:current(c.s,c.w,tm,P)*depthFactor(hw,hmAt(c.s));vx=u*c.dx;vy=u*c.dy}
    const ga=Math.sqrt(2*Kl*dt)*gauss(),gt=Math.sqrt(2*Kt*dt)*gauss();
    const nx=q.x-(vx+wx)*dt+ga*c.dx-gt*c.dy,ny=q.y-(vy+wy)*dt+ga*c.dy+gt*c.dx,m=maskAt(nx,ny);
    if(m===1||m===3||m===2){q.x=nx;q.y=ny}else{const hx=q.x-(vx+wx)*dt*0.5,hy=q.y-(vy+wy)*dt*0.5;if(maskAt(hx,hy)===1){q.x=hx;q.y=hy}}}}
- return {snaps,ts,H,P,kind:'trace'}}
+ return {snaps,ts,H,P,kind:'trace',dock:DK0}}
 // Leeway of a person in the water: downwind slope (%), offset (cm/s), sd; crosswind slope, offset, sd (Allen & Plourde 1999/2005, OpenDrift OBJECTPROP.DAT)
 const PIW=[[0.96,0,12,0.54,0,9.4,-0.54,0,9.4],[0.48,0,8.3,0.15,0,6.7,-0.15,0,6.7],[1.6,-3.98,2.42,0.13,0.33,2.11,-0.13,-0.33,2.11],[1.71,1.12,3.93,1.36,-3.3,1.71,-0.13,-2.65,1.62],[1.117,10.2,3.04,0.04,3.9,4.05,-0.04,-3.9,4.05],null];
 const placeName=(x,y)=>isDock(x,y)?`Havendok bij ${nearPlace(x,y)}`:siteName(x,y);
@@ -2233,12 +2245,12 @@ function traceSvg(P,k){const sn=BT.snaps[frame];let g='';const F=probField(frame
 function traceFigs(){const sn=BT.snaps[frame],c=near(sn.cx,sn.cy);
  if(BT.fwd){const dt=sn.tH-BT.ts;$('clock').textContent=fmtT(sn.tH)+` (+${dt.toFixed(1)} u)`;
   $('figs').innerHTML=[[`+${dt.toFixed(1)} u`,'te water'],(isDock(sn.cx,sn.cy)?['Dok',`midden van het zoekgebied (bij ${nearPlace(sn.cx,sn.cy)})`]:[`km ${(c.s/1000).toFixed(1)}`,'midden van het zoekgebied']),[`${Math.round(sn.r50)} m`,'helft van de paden binnen'],[`${Math.round(sn.r90)} m`,'90% binnen'],[pct(sn.ash),isDock(sn.cx,sn.cy)?'waarschijnlijk tegen een kaaimuur':'waarschijnlijk aan de oever of op een slik'],[pct(sn.out),'buiten het modelgebied']].map(i=>`<div class="fig"><b>${i[0]}</b><span>${i[1]}</span></div>`).join('');return}$('clock').textContent=fmtT(sn.tH)+` (−${(BT.ts-sn.tH).toFixed(1)} u)`;
- $('figs').innerHTML=[[`−${(BT.ts-sn.tH).toFixed(1)} u`,'voor de waarneming'],[`km ${(c.s/1000).toFixed(1)}`,'meest waarschijnlijke positie'],[`${Math.round(sn.r50)} m`,'helft ervan binnen'],[`${Math.round(sn.r90)} m`,'90% binnen'],[pct(sn.out),'kwam van buiten het modelgebied']].map(i=>`<div class="fig"><b>${i[0]}</b><span>${i[1]}</span></div>`).join('')}
+ $('figs').innerHTML=[[`−${(BT.ts-sn.tH).toFixed(1)} u`,'voor de waarneming'],(isDock(sn.cx,sn.cy)?['Dok',`meest waarschijnlijke positie (bij ${nearPlace(sn.cx,sn.cy)})`]:[`km ${(c.s/1000).toFixed(1)}`,'meest waarschijnlijke positie']),[`${Math.round(sn.r50)} m`,'helft ervan binnen'],[`${Math.round(sn.r90)} m`,'90% binnen'],...(BT.dock?[]:[[pct(sn.out),'kwam van buiten het modelgebied']])].map(i=>`<div class="fig"><b>${i[0]}</b><span>${i[1]}</span></div>`).join('')}
 function traceTable(){const J=jetCentres(),rows=[];let seen=new Set();
  for(let h=1;h<=BT.H;h++){const s=BT.snaps[Math.min(BT.snaps.length-1,h*6)],R0=Math.max(250,s.r50);let nj=0,nq=0;for(const j of J)if(Math.hypot(j.x-s.cx,j.y-s.cy)<R0){if(j.k)nq++;else nj++}
-  rows.push(`<tr><td>−${h} u<br><small class="note">${fmtT(s.tH)}</small></td><td>${esc(placeName(s.cx,s.cy))}<br><small class="note">${fmtLL(s.cx,s.cy)}</small></td><td>${Math.round(s.r90)} m</td><td>${nj+nq?`${nj?nj+' steiger'+(nj>1?'s':''):''}${nj&&nq?', ':''}${nq?nq+' kaai/krib'+(nq>1?'ben':''):''}`:'open rivier'}</td></tr>`)}
+  rows.push(`<tr><td>−${h} u<br><small class="note">${fmtT(s.tH)}</small></td><td>${esc(placeName(s.cx,s.cy))}<br><small class="note">${fmtLL(s.cx,s.cy)}</small></td><td>${Math.round(s.r90)} m</td><td>${nj+nq?`${nj?nj+' steiger'+(nj>1?'s':''):''}${nj&&nq?', ':''}${nq?nq+' kaai/krib'+(nq>1?'ben':''):''}`:BT.dock?'open dokwater':'open rivier'}</td></tr>`)}
  const last=BT.snaps[BT.snaps.length-1];
- $('trout').innerHTML=`<p class="note" style="margin-top:8px">Hoe lezen: de simulator rekent 2000 mogelijke paden terug, elk met een beetje andere stroom en wind. Donkerroze (kern) is het kleinste gebied met de helft van die paden: daar eerst zoeken. Lichtroze (zoekgebied) bevat 90% van de paden: de bron ligt bijna zeker daarbinnen. Hoe verder terug, hoe groter en onzekerder. De stippellijn volgt per uur de dichtste concentratie; springt die naar een andere kern, dan toont een fijne puntjeslijn de sprong (geen echte route over land). Valt het roze gebied in stukken uiteen, dan kan de bron in elk ervan liggen. ${last.out>0.2?`${pct(last.out)} van de paden verlaat het modelgebied, dus de bron kan voorbij Wintam of Bath liggen. `:''}Olie wordt meestal binnen enkele uren na de lozing gezien: een dunne glansfilm wijst op een recente of kleine lozing, verweerde emulsie op een oudere.</p>
+ $('trout').innerHTML=`<p class="note" style="margin-top:8px">Hoe lezen: de simulator rekent 2000 mogelijke paden terug, elk met een beetje andere stroom en wind. Donkerroze (kern) is het kleinste gebied met de helft van die paden: daar eerst zoeken. Lichtroze (zoekgebied) bevat 90% van de paden: de bron ligt bijna zeker daarbinnen. Hoe verder terug, hoe groter en onzekerder. De stippellijn volgt per uur de dichtste concentratie; springt die naar een andere kern, dan toont een fijne puntjeslijn de sprong (geen echte route over land). Valt het roze gebied in stukken uiteen, dan kan de bron in elk ervan liggen. ${BT.dock?'De waarneming ligt in de havendokken achter de sluizen: daar is geen getijstroom en de sluizen zijn dicht verondersteld, dus enkel de wind wordt teruggerekend en de bron ligt in de dokken. Bij weinig wind blijft het zoekgebied klein en dicht bij de waarneming. ':''}${last.out>0.2?`${pct(last.out)} van de paden verlaat het modelgebied, dus de bron kan voorbij Wintam of Bath liggen. `:''}Olie wordt meestal binnen enkele uren na de lozing gezien: een dunne glansfilm wijst op een recente of kleine lozing, verweerde emulsie op een oudere.</p>
  <div class="scroll"><table class="stack"><thead><tr><th>Ervoor</th><th>Olie was bij</th><th>Spreiding (90%)</th><th>Constructies binnen bereik</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
  <p class="note">Volgende stappen: controleer AIS-replay of VTS-logboeken op schepen die op deze tijden langs deze posities voeren of er lagen, en neem stalen van de vlek en van verdachte schepen voor fingerprinting.</p>`}
 function tideChart(){const sv=$('tide');const W=sv.clientWidth||600,H=170,pl=34,pr=12,pt=14,pb=24;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);if(!res){sv.innerHTML='';return}
