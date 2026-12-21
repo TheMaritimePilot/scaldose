@@ -2228,7 +2228,7 @@ function probField(fr){ // where the oil most likely was: the smallest areas tha
   for(let i=0;i<A.length;i+=3)if(A[i+2]!==2)g[Math.floor((A[i]-x0)/cs)+W*Math.floor((y1-A[i+1])/cs)]++;
   const r=2;for(let pass=0;pass<2;pass++){for(let y=0;y<H;y++){let a=0;for(let x=-r;x<W+r;x++){if(x+r<W)a+=g[y*W+x+r];if(x-r-1>=0)a-=g[y*W+x-r-1];if(x>=0&&x<W)t[y*W+x]=a/(2*r+1)}}
    for(let x=0;x<W;x++){let a=0;for(let y=-r;y<H+r;y++){if(y+r<H)a+=t[(y+r)*W+x];if(y-r-1>=0)a-=t[(y-r-1)*W+x];if(y>=0&&y<H)g[y*W+x]=a/(2*r+1)}}}
-  for(let i=0;i<g.length;i++){const m=maskAt(x0+((i%W)+0.5)*cs,y1-(Math.floor(i/W)+0.5)*cs);if(m!==1&&m!==2&&m!==3)g[i]=0}
+  const DKB=isDock(BT.P.x0,BT.P.y0);for(let i=0;i<g.length;i++){const px=x0+((i%W)+0.5)*cs,py=y1-(Math.floor(i/W)+0.5)*cs;if(DKB){const m=maskD(px,py);if(m!==4&&m!==5)g[i]=0}else{const m=maskAt(px,py);if(m!==1&&m!==2&&m!==3)g[i]=0}} // dock runs: keep only dock water
   const v=[...g].filter(x=>x>0).sort((a,b)=>b-a),tot=v.reduce((a,b)=>a+b,0);let cum=0,t50=Infinity,t90=Infinity;for(const x of v){cum+=x;if(cum<=tot*0.5)t50=x;if(cum<=tot*0.9)t90=x}
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),im=c.createImageData(W,H),d=im.data;
   for(let i=0;i<g.length;i++){if(!g[i]||g[i]<t90)continue;const j=i*4,hi=g[i]>=t50;d[j]=hi?200:230;d[j+1]=hi?30:110;d[j+2]=hi?120:180;d[j+3]=hi?210:120}
